@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Control de Rifas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#111;
+    color:white;
+    text-align:center;
+}
+
+h1{
+    margin:15px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(60px,1fr));
+    gap:6px;
+    padding:10px;
+    max-width:900px;
+    margin:auto;
+}
+
+.numero{
+    background:#222;
+    border:1px solid #444;
+    padding:12px;
+    cursor:pointer;
+    border-radius:8px;
+    font-weight:bold;
+}
+
+.pagado{ background:#0f9d58; }
+.pendiente{ background:#d93025; }
+.separado{ background:#f9ab00; }
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.7);
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content{
+    background:#222;
+    padding:20px;
+    border-radius:12px;
+    width:300px;
+}
+
+input,select,button{
+    width:100%;
+    padding:8px;
+    margin:6px 0;
+    border-radius:6px;
+    border:none;
+}
+
+button{
+    background:#0f9d58;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎟️ CONTROL DE RIFAS</h1>
+
+<div class="grid" id="grid"></div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h3 id="tituloNumero"></h3>
+
+    <input id="nombre" placeholder="Nombre">
+    <input id="direccion" placeholder="Dirección">
+    <input id="telefono" placeholder="Teléfono">
+
+    <select id="estado">
+      <option value="">Seleccione estado</option>
+      <option value="pagado">Pagado</option>
+      <option value="pendiente">Pendiente de pago</option>
+      <option value="separado">Separado</option>
+    </select>
+
+    <button onclick="guardar()">Guardar</button>
+    <button onclick="cerrar()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+const TOTAL = 100; // 🔥 cambia la cantidad de números aquí
+let numeroActual = null;
+let data = JSON.parse(localStorage.getItem("rifaData") || "{}");
+
+const grid = document.getElementById("grid");
+
+// crear números
+for(let i=1;i<=TOTAL;i++){
+    const div = document.createElement("div");
+    div.className = "numero";
+    div.textContent = i.toString().padStart(3,"0");
+    div.onclick = ()=>abrir(i, div);
+
+    if(data[i]){
+        div.classList.add(data[i].estado);
+    }
+
+    grid.appendChild(div);
+}
+
+function abrir(num, elemento){
+    numeroActual = {num, elemento};
+    document.getElementById("modal").style.display="flex";
+    document.getElementById("tituloNumero").textContent="Número "+num;
+
+    const info = data[num] || {};
+    nombre.value = info.nombre || "";
+    direccion.value = info.direccion || "";
+    telefono.value = info.telefono || "";
+    estado.value = info.estado || "";
+}
+
+function cerrar(){
+    document.getElementById("modal").style.display="none";
+}
+
+function guardar(){
+    const info = {
+        nombre: nombre.value,
+        direccion: direccion.value,
+        telefono: telefono.value,
+        estado: estado.value
+    };
+
+    data[numeroActual.num] = info;
+    localStorage.setItem("rifaData", JSON.stringify(data));
+
+    numeroActual.elemento.classList.remove("pagado","pendiente","separado");
+    if(info.estado) numeroActual.elemento.classList.add(info.estado);
+
+    cerrar();
+}
+</script>
+
+</body>
+</html>
